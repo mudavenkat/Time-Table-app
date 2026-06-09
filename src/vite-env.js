@@ -1,0 +1,1 @@
+// This file is intentionally left blank as Vite environment types are not needed
