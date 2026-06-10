@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const bcrypt = require('bcryptjs');
 
 dotenv.config();
 
@@ -36,15 +37,19 @@ mongoose.connect(process.env.MONGODB_URI)
   const User = require('./models/User');
 
   User.findOne({ username: 'admin' })
-    .then(user => {
+    .then(async user => {
       if (user) {
-        console.log('✓ Admin user verified in database');
-        console.log('  Username:', user.username);
+        user.password = await bcrypt.hash('vscode@125', 10);
+        await user.save();
+
+        console.log('✓ Admin password updated successfully');
+        console.log('Username: admin');
+        console.log('Password: vscode@125');
       } else {
         console.log('⚠ Admin user not found in database');
       }
     })
-    .catch(err => console.error('Error checking admin:', err));
+    .catch(err => console.error('Error updating admin:', err));
 })
 .catch(err => {
   console.error('MongoDB connection error:', err);
