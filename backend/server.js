@@ -19,43 +19,39 @@ app.use('/api/subjects', require('./routes/subjects'));
 app.use('/api/branches', require('./routes/branches'));
 app.use('/api/timetable', require('./routes/timetable'));
 
-// Health check route
+// Health Check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'Server is running', timestamp: new Date() });
+  res.json({
+    success: true,
+    message: 'Server is running',
+    timestamp: new Date()
+  });
 });
 
-// Database connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/timetable')
-.then(async () => {
+// MongoDB Connection
+mongoose.connect(process.env.MONGODB_URI)
+.then(() => {
   console.log('MongoDB connected successfully');
 
   const User = require('./models/User');
 
-  try {
-    let admin = await User.findOne({ username: 'admin' });
-
-    if (!admin) {
-      admin = await User.create({
-        username: 'admin',
-        password: 'admin123',
-        role: 'admin'
-      });
-
-      console.log('✓ Admin user created');
-      console.log('  Username: admin');
-      console.log('  Password: admin123');
-    } else {
-      console.log('✓ Admin user verified in database');
-      console.log('  Username: admin');
-      console.log('  Ready for login');
-    }
-  } catch (err) {
-    console.error('Error checking/creating admin:', err);
-  }
+  User.findOne({ username: 'admin' })
+    .then(user => {
+      if (user) {
+        console.log('✓ Admin user verified in database');
+        console.log('  Username:', user.username);
+      } else {
+        console.log('⚠ Admin user not found in database');
+      }
+    })
+    .catch(err => console.error('Error checking admin:', err));
 })
-.catch((err) => console.error('MongoDB connection error:', err));
+.catch(err => {
+  console.error('MongoDB connection error:', err);
+});
 
-const PORT = process.env.PORT || 5000;
+// Start Server
+const PORT = process.env.PORT || 5002;
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
