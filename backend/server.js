@@ -2,7 +2,6 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const bcrypt = require('bcryptjs');
 
 dotenv.config();
 
@@ -31,25 +30,33 @@ app.get('/api/health', (req, res) => {
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI)
-.then(() => {
+.then(async () => {
   console.log('MongoDB connected successfully');
 
   const User = require('./models/User');
 
-  User.findOne({ username: 'admin' })
-    .then(async user => {
-      if (user) {
-        user.password = await bcrypt.hash('vscode@125', 10);
-        await user.save();
+  try {
+    let admin = await User.findOne({ username: 'admin' });
 
-        console.log('✓ Admin password updated successfully');
-        console.log('Username: admin');
-        console.log('Password: vscode@125');
-      } else {
-        console.log('⚠ Admin user not found in database');
-      }
-    })
-    .catch(err => console.error('Error updating admin:', err));
+    if (!admin) {
+      admin = await User.create({
+        username: 'admin',
+        password: 'vscode@125',
+        role: 'admin'
+      });
+
+      console.log('✓ Admin user created');
+      console.log('Username: admin');
+    } else {
+      admin.password = 'vscode@125';
+      await admin.save();
+
+      console.log('✓ Admin password updated successfully');
+      console.log('Username: admin');
+    }
+  } catch (err) {
+    console.error('Error creating/updating admin:', err);
+  }
 })
 .catch(err => {
   console.error('MongoDB connection error:', err);
