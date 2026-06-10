@@ -30,33 +30,21 @@ app.get('/api/health', (req, res) => {
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI)
-.then(async () => {
+.then(() => {
   console.log('MongoDB connected successfully');
 
   const User = require('./models/User');
 
-  try {
-    let admin = await User.findOne({ username: 'admin' });
-
-    if (!admin) {
-      admin = await User.create({
-        username: 'admin',
-        password: 'vscode@125',
-        role: 'admin'
-      });
-
-      console.log('✓ Admin user created');
-      console.log('Username: admin');
-    } else {
-      admin.password = 'vscode@125';
-      await admin.save();
-
-      console.log('✓ Admin password updated successfully');
-      console.log('Username: admin');
-    }
-  } catch (err) {
-    console.error('Error creating/updating admin:', err);
-  }
+  User.findOne({ username: 'admin' })
+    .then(user => {
+      if (user) {
+        console.log('✓ Admin user verified in database');
+        console.log('Username:', user.username);
+      } else {
+        console.log('⚠ Admin user not found in database');
+      }
+    })
+    .catch(err => console.error('Error checking admin:', err));
 })
 .catch(err => {
   console.error('MongoDB connection error:', err);
