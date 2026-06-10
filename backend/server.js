@@ -54,24 +54,9 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/timetable
   }
 })
 .catch((err) => console.error('MongoDB connection error:', err));
-  
-  // Verify admin user exists
-  const User = require('./models/User');
-  User.findOne({ username: 'admin' }).then(user => {
-    if (user) {
-      console.log('✓ Admin user verified in database');
-      console.log('  Username: admin');
-      console.log('  Ready for login');
-    } else {
-      console.log('⚠ Admin user not found in database');
-    }
-  }).catch(err => console.error('Error checking admin:', err));
-})
-.catch((err) => console.error('MongoDB connection error:', err));
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
-
